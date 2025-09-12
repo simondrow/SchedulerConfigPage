@@ -1,7 +1,7 @@
-const express = require('express');
-const mongoose = require('mongoose');
-const cors = require('cors');
-const bodyParser = require('body-parser');
+const express = require("express");
+const mongoose = require("mongoose");
+const cors = require("cors");
+const bodyParser = require("body-parser");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -26,48 +26,57 @@ app.use((req, res, next) => {
 
   const originalJson = res.json.bind(res);
   res.json = (body) => {
-    if (req.method === 'GET') {
+    if (req.method === "GET") {
       console.log(`[GET] ${req.originalUrl} response:\n${safeStringify(body)}`);
     }
     return originalJson(body);
   };
 
-  res.on('finish', () => {
-    console.log(`[RES] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${Date.now() - start}ms)`);
+  res.on("finish", () => {
+    console.log(
+      `[RES] ${req.method} ${req.originalUrl} -> ${res.statusCode} (${
+        Date.now() - start
+      }ms)`
+    );
   });
 
   next();
 });
 
-// MongoDB连接
-const MONGODB_URI = 'mongodb://root:l4q5cvvp@schedule-db-mongodb.ns-frrj8y2y.svc:27017';
+// // MongoDB远程连接（暂停）
+// const MONGODB_URI =
+//   "mongodb://root:l4q5cvvp@schedule-db-mongodb.ns-frrj8y2y.svc:27017";
+// MongoDB本地连接
+const MONGODB_URI = "mongodb://localhost:27017/scheduler";
 
-mongoose.connect(MONGODB_URI, {
-  useNewUrlParser: true,
-  useUnifiedTopology: true,
-})
-.then(() => {
-  console.log('MongoDB连接成功');
-})
-.catch((error) => {
-  console.error('MongoDB连接失败:', error);
-});
+mongoose
+  .connect(MONGODB_URI, {
+    useNewUrlParser: true,
+    useUnifiedTopology: true,
+  })
+  .then(() => {
+    console.log("MongoDB连接成功");
+  })
+  .catch((error) => {
+    console.error("MongoDB连接失败:", error);
+  });
 
 // 定义用户数据模型
 const userSchema = new mongoose.Schema({
   name: {
     type: String,
     required: true,
-    unique: true
+    unique: true,
   },
   tasks: {
     type: Map,
     of: [String],
-    default: {}
-  }
+    default: {},
+  },
 });
 
-const User = mongoose.model('User', userSchema);
+const User = mongoose.model("User", userSchema);
+
 
 // 初始化示例数据
 const initializeData = async () => {
@@ -76,41 +85,180 @@ const initializeData = async () => {
     if (existingUsers.length === 0) {
       const sampleUsers = [
         {
-          name: 'Waner',
+          name: "Waner",
           tasks: {
-            1: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇范文", "9-10户外", "10-11读书90页", "11-12写一页字", "14-15写一篇作文", "15-16写日记", "16-17练琴", "17-18户外", "21点半抹油上床"], // 周日
-            2: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读1篇英语背单词", "9-10户外", "10点半钢琴课", "11点半写一页字", "14-15读书90页", "15-16写日记", "17-18户外", "18点半-19阅读理解", "21点半抹油上床"], // 周一
-            3: ["8-9滴眼药水", "8-9练反转拍", "8-9背1篇范文", "9-10户外", "10-11读书90页", "11-12写一页字", "14-15练琴", "15-17奥数", "17-18户外", "18点半-19写日记","21点半抹油上床"],  // 周二
-            4: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇范文", "9-10户外", "11-12写一页字", "14-15练琴", "15-16写日记", "16-17数学2页", "17-18户外", "21点半抹油上床"], // 周三
-            5: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读1篇英语背单词", "9-10户外", "10-11钢琴课", "11点半-12写一页字", "14-15读书90页", "15-16写日记", "16-17语文基础", "17-18户外", "21点半抹油上床"], // 周四
-            6: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇范文", "9-10户外", "10-11读书90页", "11-12写一页字", "14-15练琴", "15-16写日记", "16-17数学2页", "17-18户外", "21点半抹油上床"], // 周五
-            7: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇范文", "9-10户外", "10-11读书90页", "11-12写一页字", "14-15练琴", "15-16写日记", "16-17语文基础", "17-18户外", "21点半抹油上床"]  // 周六
-          }
+            1: [
+              "7点半滴眼药水",
+              "7点半练反转拍",
+              "7点半朗读英语背单词",
+              "9-11作文课",
+              "11点户外",
+              "14-15练琴",
+              "15点写日记",
+              "16-17写作业",
+              "17-18户外",
+              "19点读书60页",
+              "21点半抹油上床",
+            ], // 周日
+            2: [
+              "7点滴眼药水",
+              "7点朗读英语背单词",
+              "16-17钢琴课",
+              "17点练反转拍",
+              "17点写作业",
+              "17点半户外",
+              "18点半家教课",
+              "21点半抹油上床",
+            ], // 周一
+            3: [
+              "7点滴眼药水",
+              "7点朗读语文",
+              "16点户外",
+              "17-19剑桥英语",
+              "19点练反转拍",
+              "19点练琴",
+              "20-21写作业",
+              "21点半抹油上床",
+            ], // 周二
+            4: [
+              "7点滴眼药水",
+              "7点朗读英语背单词",
+              "16点户外",
+              "17点练反转拍",
+              "17-18写校内作业",
+              "19点-20点写家庭作业",
+              "20点练琴",
+              "21点半抹油上床",
+            ], // 周三
+            5: [
+              "7点滴眼药水",
+              "7点朗读语文",
+              "16-17钢琴课",
+              "17点练反转拍",
+              "17点写校内作业",
+              "17点半户外",
+              "19点-20点写家庭作业",
+              "21点半抹油上床",
+            ], // 周四
+            6: [
+              "7点滴眼药水",
+              "7点朗读英语背单词",
+              "16点户外",
+              "17点练反转拍",
+              "17点写作业",
+              "18点家教课",
+              "20点练琴",
+              "21点半抹油上床",
+            ], // 周五
+            7: [
+              "7点半滴眼药水",
+              "7点半练反转拍",
+              "7点半朗读语文",
+              "9-10读书60页",
+              "10-11户外",
+              "11-12写一页字",
+              "14-15练琴",
+              "15点写日记",
+              "16-17写作业",
+              "17-18户外",
+              "21点半抹油上床",
+            ], // 周六
+          },
         },
         {
-          name: 'John',
+          name: "John",
           tasks: {
-            1: ["8-9滴眼药水", "8-9练反转拍", "8-9读3本续本", "9-10户外", "10-11读书60页", "11-12数学2页", "14-15写两页字", "15-16写日记","16-17练琴", "17-18户外", "21点半抹油上床"], // 周日
-            2: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇日记背1篇", "9-10户外", "10-11读书60页", "11点半钢琴课", "14-15写两页字", "15-17奥数课", "17-18户外", "18半-19写日记", "21点半抹油上床"], // 周一
-            3: ["8-9滴眼药水", "8-9练反转拍", "8-9读3本续本", "9-10户外", "10-11读书60页", "11-12练琴", "14-15写两页字", "15-16做奥数题", "17-18户外", "18半-19写日记", "21点半抹油上床"], // 周二
-            4: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇日记背1篇", "9-10户外", "10-11读书60页", "11-12练琴", "14-15写两页字", "15-16写日记", "17-18户外", "21点半抹油上床"], // 周三
-            5: ["8-9滴眼药水", "8-9练反转拍", "8-9读3本续本", "9-10户外", "10-11读书60页", "11点半钢琴课", "14-15写两页字", "15-16写日记", "16-17做奥数题", "17-18户外", "21点半抹油上床"], // 周四
-            6: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇日记背1篇", "9-10户外", "10-11读书60页", "11-12写两页字", "14-15练琴", "15-16写日记", "16-17数学2页", "17-18户外", "21点半抹油上床"], // 周五
-            7: ["8-9滴眼药水", "8-9练反转拍", "8-9朗读3篇日记背1篇", "9-10户外", "10-11读书60页", "11-12写一页字", "14-15练琴", "15-16写日记", "16-17数学2页", "17-18户外", "21点半抹油上床"]  // 周六
-          }
-        }
+            1: [
+              "7点半滴眼药水",
+              "7点半练反转拍",
+              "7点半朗读英语背单词",
+              "9-11奥数课",
+              "11点户外",
+              "14-15练琴",
+              "15点写日记",
+              "16-17写作业",
+              "17-18户外",
+              "19点读书60页",
+              "21点半抹油上床",
+            ], // 周日
+            2: [
+              "7点滴眼药水",
+              "7点朗读英语背单词",
+              "16点练反转拍",
+              "16点写校内作业",
+              "17点钢琴课",
+              "17点半户外",
+              "19点写家庭作业",
+              "20点家教课",
+              "21点半抹油上床",
+            ], // 周一
+            3: [
+              "7点滴眼药水",
+              "7点朗读语文",
+              "16点户外",
+              "17点练反转拍",
+              "17-18写校内作业",
+              "19点-20点写家庭作业",
+              "20点练琴",
+              "21点半抹油上床",
+            ], // 周二
+            4: [
+              "7点滴眼药水",
+              "7点朗读英语背单词",
+              "16点户外",
+              "17-19剑桥英语",
+              "19点练反转拍",
+              "19点练琴",
+              "20-21写作业",
+              "21点半抹油上床",
+            ], // 周三
+            5: [
+              "7点滴眼药水",
+              "7点朗读语文",
+              "16点练反转拍",
+              "16点写校内作业",
+              "17点钢琴课",
+              "17点半户外",
+              "19点-20点写家庭作业",
+              "21点半抹油上床",
+            ], // 周四
+            6: [
+              "7点滴眼药水",
+              "7点朗读英语背单词",
+              "16点户外",
+              "17点练反转拍",
+              "17点写作业",
+              "18点半练琴",
+              "19点半家教课",
+              "21点半抹油上床",
+            ], // 周五
+            7: [
+              "7点半滴眼药水",
+              "7点半练反转拍",
+              "7点半朗读语文",
+              "9-10读书60页",
+              "10-11户外",
+              "11-12写一页字",
+              "14-15练琴",
+              "15点写日记",
+              "16-17写作业",
+              "17-18户外",
+              "21点半抹油上床",
+            ], // 周六
+          },
+        },
       ];
       
       await User.insertMany(sampleUsers);
-      console.log('示例数据初始化完成');
+      console.log("示例数据初始化完成");
     }
   } catch (error) {
-    console.error('数据初始化失败:', error);
+    console.error("数据初始化失败:", error);
   }
 };
 
 // GET接口 - 获取所有用户数据
-app.get('/api/users', async (req, res) => {
+app.get("/api/users", async (req, res) => {
   try {
     const users = await User.find();
     const result = {};
@@ -129,7 +277,7 @@ app.get('/api/users', async (req, res) => {
 });
 
 // SET接口 - 根据Name字段修改任务内容
-app.post('/api/users', async (req, res) => {
+app.post("/api/users", async (req, res) => {
   try {
     const { name, tasks } = req.body;
     
@@ -163,7 +311,7 @@ app.post('/api/users', async (req, res) => {
 });
 
 // GET接口 - 获取特定用户的任务
-app.get('/api/users/:name', async (req, res) => {
+app.get("/api/users/:name", async (req, res) => {
   try {
     const { name } = req.params;
     const user = await User.findOne({ name: name });
@@ -183,7 +331,7 @@ app.get('/api/users/:name', async (req, res) => {
 });
 
 // GET接口 - 获取特定用户特定日期的任务
-app.get('/api/users/:name/day/:day', async (req, res) => {
+app.get("/api/users/:name/day/:day", async (req, res) => {
   try {
     const { name, day } = req.params;
     const dayNum = parseInt(day);
@@ -212,7 +360,7 @@ app.get('/api/users/:name/day/:day', async (req, res) => {
 });
 
 // POST接口 - 更新特定用户特定日期的任务
-app.post('/api/users/:name/day/:day', async (req, res) => {
+app.post("/api/users/:name/day/:day", async (req, res) => {
   try {
     const { name, day } = req.params;
     const { tasks } = req.body;
@@ -250,7 +398,7 @@ app.post('/api/users/:name/day/:day', async (req, res) => {
 });
 
 // 启动服务器
-app.listen(PORT, '0.0.0.0', async () => {
+app.listen(PORT, "0.0.0.0", async () => {
   console.log(`服务器运行在端口 ${PORT}`);
   await initializeData();
 });
